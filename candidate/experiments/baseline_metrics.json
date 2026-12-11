@@ -1,0 +1,98 @@
+{
+  "savedAt": "2026-12-11T07:05:35.817Z",
+  "scenarios": [
+    "baseline",
+    "obstacle_barrier",
+    "obstacle_pillar_shifted",
+    "obstacle_inner_block",
+    "efficiency_corridor",
+    "soak_test_fault"
+  ],
+  "runsPerScenario": 2,
+  "startSeed": 100,
+  "aggregate": {
+    "totalRuns": 12,
+    "successes": 12,
+    "successRate": 1,
+    "avgSimTime": 9.0788,
+    "avgJointMovement": 9.9962,
+    "avgPathLength": 2.0122,
+    "avgCommandCount": 12.25,
+    "totalCollisions": 0,
+    "totalViolations": 0
+  },
+  "perScenario": {
+    "baseline": {
+      "runs": 2,
+      "successes": 2,
+      "successRate": 1,
+      "avgSimTime": 7.7276,
+      "avgJointMovement": 7.6606,
+      "avgPathLength": 1.8848,
+      "avgCommandCount": 10,
+      "totalCollisions": 0,
+      "totalViolations": 0,
+      "avgPlacementErrorXY": 0
+    },
+    "obstacle_barrier": {
+      "runs": 2,
+      "successes": 2,
+      "successRate": 1,
+      "avgSimTime": 9.4348,
+      "avgJointMovement": 10.9683,
+      "avgPathLength": 1.9941,
+      "avgCommandCount": 12,
+      "totalCollisions": 0,
+      "totalViolations": 0,
+      "avgPlacementErrorXY": 0
+    },
+    "obstacle_pillar_shifted": {
+      "runs": 2,
+      "successes": 2,
+      "successRate": 1,
+      "avgSimTime": 8.3109,
+      "avgJointMovement": 10.8539,
+      "avgPathLength": 1.9338,
+      "avgCommandCount": 11,
+      "totalCollisions": 0,
+      "totalViolations": 0,
+      "avgPlacementErrorXY": 0
+    },
+    "obstacle_inner_block": {
+      "runs": 2,
+      "successes": 2,
+      "successRate": 1,
+      "avgSimTime": 8.3119,
+      "avgJointMovement": 9.5248,
+      "avgPathLength": 1.9771,
+      "avgCommandCount": 11,
+      "totalCollisions": 0,
+      "totalViolations": 0,
+      "avgPlacementErrorXY": 0
+    },
+    "efficiency_corridor": {
+      "runs": 2,
+      "successes": 2,
+      "successRate": 1,
+      "avgSimTime": 8.7782,
+      "avgJointMovement": 9.2069,
+      "avgPathLength": 1.9438,
+      "avgCommandCount": 12,
+      "totalCollisions": 0,
+      "totalViolations": 0,
+      "avgPlacementErrorXY": 0
+    },
+    "soak_test_fault": {
+      "runs": 2,
+      "successes": 2,
+      "successRate": 1,
+      "avgSimTime": 11.9091,
+      "avgJointMovement": 11.7627,
+      "avgPathLength": 2.3399,
+      "avgCommandCount": 17.5,
+      "totalCollisions": 0,
+      "totalViolations": 0,
+      "avgPlacementErrorXY": 0.00718
+    }
+  }
+}

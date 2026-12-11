@@ -1,0 +1,9 @@
+[
+  {
+    "id": "N1",
+    "at": "2026-12-11T07:15:42.003Z",
+    "tag": "perf",
+    "note": "Level 2 optimization: speedScale 1.0 + lower hover = -32% avg simTime",
+    "evidence": null
+  }
+]

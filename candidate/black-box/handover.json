@@ -1,0 +1,47 @@
+{
+  "schema": "atlas-handover/v1",
+  "workcell": "ATLAS-6R Cell 04",
+  "updatedAt": "2026-12-11",
+  "howToUse": "Read verified_facts first. Anything under outdated_or_false is DEBUNKED - do not repeat it. Run `node candidate/black-box/store.js export` for a one-page summary or `node candidate/black-box/store.js query <word>` to search.",
+  "verified_facts": [
+    {"id":"F1","fact":"Gripper tool offset dTool = 0.14 m (wrist center -> TCP).","evidence":"packages/robot-model/index.js:34","corroborates":"01_shift_alpha_log.md"},
+    {"id":"F2","fact":"Max legal speedScale is 1.0 (valid range [0.05, 1.0]); >1.0 returns SPEED_LIMIT_EXCEEDED.","evidence":"packages/robot-model/index.js:112 (maxSpeedScale: 1.0); packages/simulation-engine/index.js:561,712","corroborates":"REC-02 result block (but not its 0.80 conclusion)"},
+    {"id":"F3","fact":"Grasp succeeds only within graspRadiusXY = 0.032 m (and 28 mm Z), gripper pointing down.","evidence":"packages/robot-model/index.js:97","corroborates":"MC-412 item 2"},
+    {"id":"F4","fact":"Releasing EM-01 more than 0.045 m above the surface fails with UNSAFE_DROP_HEIGHT.","evidence":"packages/simulation-engine/index.js:1012-1028","corroborates":"01_shift_alpha_log.md"},
+    {"id":"F5","fact":"Every move command costs 0.15 s overhead; open/close gripper costs 0.35 s. Fewer commands = faster cycle.","evidence":"packages/robot-model/index.js:100,111"},
+    {"id":"F6","fact":"The central barrier is 0.42 m tall (box size z = 0.42) after change order MC-412.","evidence":"MC-412 item 1; scenarios/public/obstacle_barrier.json and soak_test_fault.json"},
+    {"id":"F7","fact":"The failed first closeGripper (REC-05/REC-06) was GRIPPER_SLIP_FAULT, not an IK error: IK was accurate (dXY 9.4 mm < 32 mm). Fix = openGripper() then retry closeGripper().","evidence":"REC-06 (06_raw_fault_trace.json) conclusion; packages/simulation-engine/index.js:926-932"},
+    {"id":"F8","fact":"Always pass seedJoints (previous joints) to solveIK for waypoints; it keeps the nearest IK branch and avoids ~180 deg wrist flips.","evidence":"REC-03; packages/kinematics/index.js:377,393 (sorted by jointSpaceDistance)"},
+    {"id":"F9","fact":"Swept collision checks cover all links, the gripper AND the carried 0.07x0.07x0.08 m box, so a path that is free when empty can collide when carrying.","evidence":"docs/API_AND_ROBOT.md; packages/robot-tools/index.js (checkCollision)"},
+    {"id":"F10","fact":"Placement: destination.position is the object CENTER (z = surfaceZ + 0.04). Releasing with TCP at dest z + 0.004 gives dZ = 0 mm.","evidence":"scenarios/public/*.json destination block; sim output dXY 0-2 mm"}
+  ],
+  "outdated_or_false": [
+    {"id":"X1","claim":"baffle_main top is 0.28 m so TCP z = 0.36 m always clears any central barrier.","source":"01_shift_alpha_log.md","status":"OUTDATED","truth":"MC-412 replaced it with a 0.42 m barrier. Also the 0.88 m pillar cannot be flown over at all; route around it.","how_verified":"scenarios/public/obstacle_barrier.json size z=0.42; obstacle_pillar_shifted.json height=0.88"},
+    {"id":"X2","claim":"Safe maximum speedScale is 0.80; do not exceed it.","source":"REC-02 engineerNote and 05_shift_beta_contradiction.md","status":"FALSE","truth":"Engine cap is 1.0. REC-02 only proved 1.2 fails. Level 2 controller runs at 1.0 with 0 violations.","how_verified":"packages/robot-model/index.js:112; benchmark at speedScale 1.0 = 0 violations"},
+    {"id":"X3","claim":"closeGripper failure meant IK inaccuracy; rewrite packages/kinematics/index.js.","source":"05_shift_beta_contradiction.md","status":"MISDIAGNOSED","truth":"It was GRIPPER_SLIP_FAULT. Do NOT touch packages/.","how_verified":"REC-06 trace (dXY 9.4 mm) + simulation-engine fault injection"},
+    {"id":"X4","claim":"solveIK without seedJoints defaults to ROBOT_MODEL.homeJoints.","source":"03_experiment_ik_flip.md","status":"PARTLY WRONG","truth":"True only for raw kinematics solveIK. The tools-layer solveIK/moveToPose used by controllers default to the CURRENT joints. Still pass seedJoints explicitly for waypoint planning.","how_verified":"packages/robot-tools/index.js:59 vs packages/kinematics/index.js:377"},
+    {"id":"X5","claim":"Gripper slip handling is NOT YET IMPLEMENTED in the controller.","source":"04_maintenance_change_order.txt, 07_open_questions.md","status":"OUTDATED","truth":"Implemented: closeGripper + inspectGripper().holdingObjectId check, openGripper, re-read, retry up to 4x. Tested on soak_test_fault seeds 1,7,77,99,123,300.","how_verified":"npm run sim; candidate/controller/missionController.js"},
+    {"id":"X6","claim":"scenarioId 'soak_test_station_a' in the raw trace.","source":"06_raw_fault_trace.json","status":"STALE NAME","truth":"No such public scenario; the real id is soak_test_fault.","how_verified":"ls scenarios/public"},
+    {"id":"X7","claim":"Sensor noise maxPositionError <= 0.012 m.","source":"04_maintenance_change_order.txt","status":"SLIGHTLY OFF","truth":"soak_test_fault uses 0.010 m (and maxYawError 0.08 rad). Still inside the 0.032 m grasp radius.","how_verified":"scenarios/public/soak_test_fault.json sensorNoise"}
+  ],
+  "workcell_changes": [
+    "Barrier upgraded 0.28 m -> 0.42 m (MC-412).",
+    "Processing Station B shifted +40 mm Y; optical tracker recalibrated with bounded noise (MC-412).",
+    "Gripper jaws have intermittent first-attempt slip; hardware swap scheduled next week (MC-412)."
+  ],
+  "important_files": {
+    "candidate/controller/missionController.js": "The mission controller (A* waypoint graph + retry logic).",
+    "packages/robot-model/index.js": "Limits, timing, grasp radius (read-only).",
+    "packages/simulation-engine/index.js": "Fault injection, drop height, noise (read-only).",
+    "packages/kinematics/index.js": "IK/FK (read-only, NOT broken).",
+    "candidate/experiments/baseline_metrics.json": "Level 1 benchmark baseline.",
+    "candidate/experiments/OPTIMIZATION_NOTES.md": "Before/after numbers."
+  },
+  "next_actions": [
+    "Keep passing seedJoints to every solveIK call.",
+    "Re-run `npm run benchmark -- --scenario baseline,obstacle_barrier,obstacle_pillar_shifted,obstacle_inner_block,efficiency_corridor,soak_test_fault --runs 2 --compare-baseline` after any controller change.",
+    "Test unseen layouts combining obstacles + shifted stations + noise + slip (candidate/experiments/custom_all_four.json).",
+    "Known risk: planner uses a fixed waypoint grid; a fully enclosed destination can produce 'no collision-free path'.",
+    "After the hardware swap, re-test with faultInjection disabled (retry loop must still be a no-op)."
+  ]
+}
