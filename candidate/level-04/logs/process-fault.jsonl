@@ -1,0 +1,9 @@
+{"step": 1, "device": "cell", "event": "virtual devices ready", "method": "PNS"}
+{"step": 2, "device": "track", "event": "virtual request", "station": "A"}
+{"step": 3, "device": "track", "event": "virtual arrival", "station": "A"}
+{"step": 4, "device": "robot", "event": "mock program request", "method": "PNS", "kind": "joint", "target": "approach"}
+{"step": 5, "device": "robot", "event": "virtual completion", "pose": "approach"}
+{"step": 6, "device": "robot", "event": "mock program request", "method": "PNS", "kind": "linear", "target": "seam_start"}
+{"step": 7, "device": "robot", "event": "virtual completion", "pose": "seam_start"}
+{"step": 8, "device": "welder", "event": "fictional recipe selected", "recipe": "DEMO_ONLY"}
+{"step": 9, "device": "cell", "event": "FAULT", "reason": "virtual process unavailable"}
